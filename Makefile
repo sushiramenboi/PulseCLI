@@ -47,3 +47,12 @@ package-mac: build
 	name=pulsecli-$$(./pulsecli --version | awk '{print $$2 "-" $$3 "-" $$4}').tar.gz; \
 	COPYFILE_DISABLE=1 tar -czf dist/$$name pulsecli README.md docs/usage.md docs/engineering.md examples/services.local.example.json examples/govtracts.local.example.json && \
 	cd dist && shasum -a 256 $$name > $$name.sha256 && shasum -a 256 -c $$name.sha256
+
+.PHONY: release-build release-pin release-test
+release-build:
+	python3 -B scripts/release.py
+release-pin:
+	python3 -B scripts/release.py --pin
+release-test:
+	CGO_ENABLED=0 $(GO) test ./internal/history
+	python3 -B scripts/test_install.py

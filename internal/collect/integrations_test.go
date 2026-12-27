@@ -118,7 +118,7 @@ func TestCredentialsNotInArguments(t *testing.T) {
 		if err != nil || strings.Contains(strings.Join(c.Args, " "), "fake-test-only") || !strings.Contains(strings.Join(c.Args, " "), "127.0.0.1") {
 			t.Fatal("unsafe arguments")
 		}
-		if !slices.Contains(c.Env, "HOME=/dev/null") {
+		if !slices.Contains(c.Env, "HOME="+os.DevNull) {
 			t.Error("client profile not isolated")
 		}
 	}

@@ -7,7 +7,6 @@ import (
 	"os"
 	"regexp"
 	"strings"
-	"syscall"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -143,7 +142,7 @@ func (t *tail) read() model.Batch {
 		t.failed = true
 		return b
 	}
-	f, err := os.OpenFile(t.cfg.Path, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
+	f, err := openLogFile(t.cfg.Path)
 	if err != nil {
 		return fail()
 	}

@@ -19,7 +19,7 @@ flowchart TD
     View --> JSON["One-shot diagnosis"]
     View --> Alerts["Local JSON alerts"]
     View --> Protect["Omit application text"]
-    Protect --> Save["Optional SQLite recording"]
+    Protect --> Save["Optional local recording"]
     Save --> Replay["Offline replay"]
     Save --> Report["Distinct observation counts"]
 ```
@@ -55,7 +55,7 @@ In the offline Govtracts scenario a simulated ingestion workload raises CPU use.
 
 **Latency.** Each HTTP target retains up to 60 successful response durations for the monitoring session, independent of the 60-second display window. The fixed slow threshold applies immediately. After 12 prior samples, compute the upper median M and the upper median absolute deviation D. The adaptive threshold in milliseconds is `M + max(50, M, 6D)`. Two consecutive durations above this threshold flag a spike. For a stable 40 ms endpoint the threshold is 90 ms. A rejected or failed observation breaks the streak and stays out of the baseline. Compute the threshold before inserting the current value. Sustained changes eventually shift the baseline. At the default external polling interval the first 12 samples take about six minutes.
 
-**Recordings.** Each 30-second checkpoint stores the latest bounded minute, allowing recovery of the surrounding context. A per-window dictionary shares identical readings across frames. The serialized data is compressed and inserted into a new, private SQLite file. Pruning runs in the same transaction. A window is removed if its first frame is older than the requested retention period. The compressed payload budget is 64 MiB. Each window is limited to 8 MiB compressed and 24 MiB uncompressed. Replaying a window opens SQLite read-only, checks the schema and validates the bounded data before display. Use trusted recordings. The report scans windows from oldest to newest and counts a reading once per service and observation time. Neither the number of displayed frames nor the sum of the overlapping incident counts is an uptime statistic.
+**Recordings.** Each 30-second checkpoint stores the latest bounded minute, allowing recovery of the surrounding context. A per-window dictionary shares identical readings across frames. macOS stores compressed windows in SQLite and prunes in the same transaction. The Linux and Windows builds write a portable index and compressed windows to a sibling temporary file, sync it and replace the previous checkpoint. This can copy up to 64 MiB of retained payload per checkpoint. A CRC check detects damaged windows during playback. A window is removed if its first frame is older than the requested retention period. The compressed payload budget is 64 MiB. Each window is limited to 8 MiB compressed and 24 MiB uncompressed. Replay opens the file read-only and validates the schema or portable index and the bounded data before display. Use trusted recordings. The report scans windows from oldest to newest and counts a reading once per service and observation time. Neither the number of displayed frames nor the sum of the overlapping incident counts is an uptime statistic.
 
 **Tradeoffs.** Saving runs synchronously on the event loop. A slow filesystem can delay rendering or collection. An abrupt exit may lose the newest partial interval. Expiry is applied during writes. A saved file retains labels and host data even though application text is omitted. Choose non-sensitive labels, keep the file private and delete it when it is no longer useful.
 
@@ -63,7 +63,7 @@ In the offline Govtracts scenario a simulated ingestion workload raises CPU use.
 
 | Component | Main work | Reason and failure handling |
 | --- | --- | --- |
-| Host | O(cores + interfaces + visible devices) per sample | Native macOS Mach, sysctl, statfs and IOKit counters. Linux has a separate procfs adapter. Access restrictions can leave metrics missing. |
+| Host | O(cores + interfaces + visible devices) per sample | Native macOS Mach, sysctl, statfs and IOKit counters. Linux uses procfs and sysfs. Windows uses system APIs and IP Helper. Access restrictions can leave metrics missing. |
 | Checks | O(targets) per complete round, with bounded active I/O | Independent timers and deadlines avoid a global wait. Queuing can delay a busy target. Stale samples become unknown. |
 | Logs | O(line length) with fixed line and batch limits | Separate queue lets readings continue during log floods. Skip oversized lines and report gaps. |
 | Frame storage | O(1) ring insertion after O(S log S) sorting for S readings | A fixed array bounds history. An old frame is overwritten when the cursor wraps. |
@@ -107,4 +107,4 @@ The local verification run passed 54 top-level tests in nine packages and report
 - `make race` instruments concurrent code. The 128-target scheduler test blocks requests over in-memory pipes, waits for host data and verifies the eight-worker ceiling. Protocol fixtures never require the user's services.
 - `make smoke` opens a private pseudo-terminal. It drives the compiled program through demo navigation, the HTTP lab, recording, report generation, replay, resizing, returning to live mode and following temporary log files. It checks that the terminal settings are restored on exit.
 - `make vet` runs static checks. To fuzz the parser with a Go installation, run `go test -fuzz FuzzLogs -fuzztime 10s ./internal/collect`.
-- `make linux` checks cross-compilation. Native Linux behavior still requires separate testing on Linux.
+- `make release-test` checks the six artifacts and installer digests, simulated Unix platform selection, PATH changes, upgrades and rejected downloads. It runs both Mac builds on a compatible Mac. Linux and Windows still need native testing.

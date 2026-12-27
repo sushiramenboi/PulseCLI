@@ -1,6 +1,8 @@
 .dev/
 .DS_Store
 /pulsecli
+/pulsecli.exe
+__pycache__/
 /dist/
 *.local.json
 .env*

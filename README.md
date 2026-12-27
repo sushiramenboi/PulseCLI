@@ -1,25 +1,31 @@
 # PulseCLI
 
-PulseCLI is a Go terminal monitor for websites, APIs, and local services. Rewind the last 60 seconds to compare failed requests with resource usage, logs, and dependency errors.
+Monitor websites, APIs and local services in one terminal dashboard. Rewind the last 60 seconds to compare failed requests with CPU, memory, logs and dependency errors.
 
-## Install on macOS
+## Install or update
 
-Requires Go 1.23+ and Xcode Command Line Tools. Tested on Apple Silicon.
-
-```sh
-git clone https://github.com/sushiramenboi/PulseCLI.git
-cd PulseCLI
-make build
-```
-
-## Run
+**macOS and Linux** · Bash or Zsh
 
 ```sh
-./pulsecli lab                      # Investigate a sample outage offline
-./pulsecli                          # Monitor this Mac
-./pulsecli web https://example.org  # Check a website
+curl -fsSL https://raw.githubusercontent.com/sushiramenboi/PulseCLI/main/install.sh | sh && export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Press **7** for incidents, **8** to rewind, **9** for the dependency map, and **q** to quit.
+**Windows** · PowerShell
 
-[Usage guide](docs/usage.md) · [Architecture and benchmarks](docs/engineering.md)
+```powershell
+Invoke-RestMethod -UseBasicParsing https://raw.githubusercontent.com/sushiramenboi/PulseCLI/main/install.ps1 | Invoke-Expression
+```
+
+The [shell](install.sh) and [PowerShell](install.ps1) installers select x64 or ARM64, verify the download with SHA-256 and add PulseCLI to your user PATH. No Go, Git or administrator access needed.
+
+## Try it
+
+```sh
+pulsecli lab                      # Investigate a sample outage offline
+pulsecli                          # Monitor this computer
+pulsecli web https://example.org  # Check any website you can reach
+```
+
+Press **7** for incidents, **8** to rewind, **9** for the dependency map and **q** to quit.
+
+[Downloads](https://github.com/sushiramenboi/PulseCLI/releases/latest) · [Platform details and usage](docs/usage.md) · [Architecture and benchmarks](docs/engineering.md)

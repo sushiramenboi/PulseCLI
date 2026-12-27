@@ -1,4 +1,4 @@
-// Package history stores explicit, private SQLite recordings. A window is
+// Package history stores opt-in SQLite or portable recordings. A window is
 // self-contained so retention never invalidates another window's replay.
 package history
 
@@ -55,9 +55,6 @@ type Recorder struct {
 func Create(path, mode string, retain time.Duration) (*Recorder, error) {
 	if retain < time.Minute || retain > 7*24*time.Hour {
 		return nil, errors.New("retention must be between 1m and 168h")
-	}
-	if !supported {
-		return nil, errors.New("SQLite recording requires the macOS build with cgo")
 	}
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if err != nil {

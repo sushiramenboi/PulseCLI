@@ -24,11 +24,11 @@ import (
 	"unsafe"
 )
 
-const supported = true
+const useSQLite = true
 
 type sqlite struct{ db *C.sqlite3 }
 
-func open(path string, write bool) (storage, error) {
+func openSQLite(path string, write bool) (storage, error) {
 	abs, err := filepath.Abs(path)
 	if err != nil {
 		return nil, errInvalid

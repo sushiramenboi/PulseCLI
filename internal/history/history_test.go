@@ -1,5 +1,3 @@
-//go:build darwin && cgo
-
 package history
 
 import (
@@ -9,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -28,7 +27,7 @@ func TestRetentionAndReplay(t *testing.T) {
 	if _, err := Create(path, "demo", time.Hour); err == nil {
 		t.Fatal("clobbered existing recording")
 	}
-	if f, err := os.Stat(path); err != nil || f.Mode().Perm() != 0600 {
+	if f, err := os.Stat(path); err != nil || (runtime.GOOS != "windows" && f.Mode().Perm() != 0600) {
 		t.Fatal("non-private recording")
 	}
 	start := time.Now()

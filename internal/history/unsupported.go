@@ -4,8 +4,8 @@ package history
 
 import "errors"
 
-const supported = false
+const useSQLite = false
 
-func open(string, bool) (storage, error) {
+func openSQLite(string, bool) (storage, error) {
 	return nil, errors.New("SQLite recordings require the macOS build with cgo")
 }

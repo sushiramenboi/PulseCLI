@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -53,7 +54,10 @@ func statsCommand(ctx context.Context, d config.Database) (*exec.Cmd, error) {
 		variable = "MYSQL_PWD"
 	}
 	// No inherited service profiles, shell startup, or user-supplied SQL.
-	c.Env = []string{"HOME=/dev/null", "LC_ALL=C", "PGPASSFILE=/dev/null", "PGCONNECT_TIMEOUT=2", "PGOPTIONS=-c default_transaction_read_only=on -c statement_timeout=1800"}
+	c.Env = []string{"HOME=" + os.DevNull, "LC_ALL=C", "PGPASSFILE=" + os.DevNull, "PGCONNECT_TIMEOUT=2", "PGOPTIONS=-c default_transaction_read_only=on -c statement_timeout=1800"}
+	if runtime.GOOS == "windows" {
+		c.Env = append(c.Env, "SystemRoot="+os.Getenv("SystemRoot"))
+	}
 	if d.PasswordEnv != "" {
 		pass, ok := os.LookupEnv(d.PasswordEnv)
 		if !ok || pass == "" {

@@ -26,7 +26,7 @@ import (
 	"pulsecli/internal/tui"
 )
 
-const version = "0.2.0"
+const version = "0.3.0"
 const help = `PulseCLI   /   local monitoring and 60-second rewind
 
   pulsecli                       Live host dashboard
@@ -43,7 +43,7 @@ const help = `PulseCLI   /   local monitoring and 60-second rewind
   pulsecli config init           Print starter JSON to stdout
   pulsecli dashboard|system|web|docker|db|logs|incidents|rewind|map
 
-  --record FILE                  New private SQLite recording (macOS)
+  --record FILE                  Save a new local session recording
   --retain 24h                   Recording retention, 1m to 168h
   --config FILE                  Explicit JSON configuration
   --url NAME=URL                 HTTP(S) check, repeatable
@@ -320,8 +320,8 @@ func dashboard(ctx context.Context, o options) (result int) {
 		}
 		defer screen.Close()
 		resize = make(chan os.Signal, 1)
-		signal.Notify(resize, syscall.SIGWINCH)
-		defer signal.Stop(resize)
+		stopResize := tui.NotifyResize(resize)
+		defer stopResize()
 		keys = make(chan string, 16)
 		go tui.Keys(os.Stdin, keys)
 	}

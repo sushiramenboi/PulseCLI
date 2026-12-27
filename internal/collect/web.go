@@ -75,7 +75,7 @@ func probe(ctx context.Context, c *http.Client, t config.Target) model.Reading {
 		r.State, r.Detail = model.Unknown, "Invalid HTTP target"
 		return r
 	}
-	req.Header.Set("User-Agent", "PulseCLI/0.2")
+	req.Header.Set("User-Agent", "PulseCLI/0.3")
 	resp, err := c.Do(req)
 	mu.Lock()
 	v := w
