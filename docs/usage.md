@@ -191,6 +191,6 @@ Run `./pulsecli lab` from a source checkout after `make build`. The `verify` tar
 
 ### Build a release on macOS
 
-Run `make release-build` to create six executables and `SHA256SUMS` in `dist/v<VERSION>/`. After reviewing the builds, `make release-pin` checks the manifest and updates the version and digests in both installers. Run `make release-test` to exercise installation with local fixtures and temporary home directories. None of these commands publishes anything. Release assets must match the pinned builds byte for byte.
+Run `make release-build` to create six executables and `SHA256SUMS` in `dist/v<VERSION>/`. After reviewing the builds, `make release-pin` checks the manifest, updates the version and digests in both installers and copies them into the release directory. Run `make release-test` to exercise installation with local fixtures and temporary home directories. None of these commands publishes anything. Upload the six executables, `SHA256SUMS`, `install.sh` and `install.ps1` as assets of the matching GitHub release. Keep these nine filenames stable so the one-line commands continue to work.
 
 See the [engineering notes](engineering.md) for performance measurements, algorithms and failure modes. There is no remote agent or cloud notification integration in this version.

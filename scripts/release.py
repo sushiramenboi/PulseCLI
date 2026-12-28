@@ -56,6 +56,7 @@ def pin(digests):
                                      lambda m: m[1]+sha+m[3], text)
                 assert hits == 1, asset
         p.write_text(text)
+        shutil.copyfile(p, OUT / filename)
 
 
 def main():

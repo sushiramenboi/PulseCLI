@@ -7,13 +7,13 @@ Monitor websites, APIs and local services in one terminal dashboard. Rewind the 
 **macOS and Linux** · Bash or Zsh
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/sushiramenboi/PulseCLI/main/install.sh | sh && export PATH="$HOME/.local/bin:$PATH"
+curl -fsSL --retry 3 https://github.com/sushiramenboi/PulseCLI/releases/latest/download/install.sh | sh && export PATH="$HOME/.local/bin:$PATH"
 ```
 
 **Windows** · PowerShell
 
 ```powershell
-Invoke-RestMethod -UseBasicParsing https://raw.githubusercontent.com/sushiramenboi/PulseCLI/main/install.ps1 | Invoke-Expression
+Invoke-RestMethod -UseBasicParsing https://github.com/sushiramenboi/PulseCLI/releases/latest/download/install.ps1 | Invoke-Expression
 ```
 
 The [shell](install.sh) and [PowerShell](install.ps1) installers select x64 or ARM64, verify the download with SHA-256 and add PulseCLI to your user PATH. No Go, Git or administrator access needed.
